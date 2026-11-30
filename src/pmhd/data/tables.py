@@ -28,12 +28,18 @@ def check_tables_provenance(d):
     if d in _CHECKED or not (d / "TABLES_PROVENANCE.json").exists():
         return
     import json, hashlib
-    from pmhd import cons
+    from pmhd import cons, pars
     prov = json.loads((d / "TABLES_PROVENANCE.json").read_text())
     if prov.get("codata_set") != cons.CODATA_SET:
         raise RuntimeError(f"tables in {d} were built with {prov.get('codata_set')}, the package uses {cons.CODATA_SET}")
+    # Tables built before the fudge switch existed carry no 'fudge' key and are unfudged.
+    if float(prov.get("fudge", 1.0)) != pars.FUDGE_F:
+        raise RuntimeError(f"tables in {d} were built with RECFAST fudge factor {prov.get('fudge', 1.0)}, the package "
+                           f"uses {pars.FUDGE_F} (PMHD_FUDGE / PMHD_FUDGE_F); build a separate table set for each")
     if os.environ.get("PMHD_XE_BG_OLD", "0") == "0":
-        bg = DEFAULT_TABLES_DIR / prov["background_cache"]
+        # Compare with the background ACTIVE now (pars._xe_bg_cache), not the file the record names: with the fudge on
+        # the active background is a different file, and the named one would match unfudged tables.
+        bg = pars._xe_bg_cache
         if hashlib.sha256(bg.read_bytes()).hexdigest() != prov["background_sha256"]:
             raise RuntimeError(f"tables in {d} were built on a different background than {bg}")
     _CHECKED.add(d)

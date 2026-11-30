@@ -8,5 +8,8 @@
  "H_1100": 5.1317376389801955e-14,
  "nh_1100": 253.39242251303622,
  "Tcmb_1100": 3000.7754999999997,
- "solver": "Radau rtol=1e-11 atol=1e-13 max_step=1 from z=2300 (sahataylor) to z=201, unit steps"
+ "L2s1s": 8.2245809,
+ "alphab_1100": 6.684107506579554e-13,
+ "fudge": 1.0,
+ "solver": "Radau rtol=1e-11 atol=1e-13 max_step=1 from z=2300 (sahataylor) to z=90, unit steps"
 }

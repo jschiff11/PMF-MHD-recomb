@@ -24,6 +24,27 @@ This version goes with the paper as accepted for publication in Physical Review 
 The full grids of intermediate outputs (~150 GB) are not in the repository; `paper_data_plots/README.md` describes how
 to regenerate them.
 
+## Unreleased changes (branch `l2s1s-standard`)
+
+- **Two-photon rate.** `cons.L2s1s` is 8.2245809 s⁻¹ (Goldman 1989; the value used by RECFAST, HyRec and CLASS) instead
+  of the rounded 8.22. The background x_e changes by −1.8e-4 at z = 1200 and −3.4e-4 at z = 1000.
+- **Background below z = 201.** The homogeneous x_e and the Saha curve are solved down to z = 90 (`pars._XE_ZSTOP`).
+  Before, both ended at z = 201 and everything below was spline extrapolation (x_e off by up to 4e-4 at z = 100, the
+  Saha curve negative below z = 200).
+- **RECFAST fudge factor, off by default.** `PMHD_FUDGE=1` multiplies the case-B coefficient α_B (and so β_B) by
+  F = `PMHD_FUDGE_F` (default 1.14; Seager, Sasselov & Scott 1999) in every calculation. With the fudge on, the
+  background, the free-streaming redshifts and the moment tables live in separate files tagged `_fudge<F>`, and each
+  set must be built for that setting. Against HyRec, the unfudged three-level atom is within 1 % at z ≥ 1000 but 5–18 %
+  high at z ≤ 800; with F = 1.14 it is within 2 % from z = 1300 down to z = 200.
+- **Provenance checks.** The background cache records Λ_2s1s, α_B and the fudge factor; the free-streaming cache
+  (`zfsarr*.npy`) now has a provenance record and is checked against the background in use; the table check compares
+  against the active background and the fudge factor.
+
+**The moment tables in `pre_stored_data/` were built on the previous background, and this branch refuses them** (by
+design: the second-order coefficients cancel to 5–7 digits, so tables and background must match). Rebuild them as
+described under [Pre-stored data](#pre-stored-data) before running the pipeline on this branch. The October 2026
+release above corresponds to the published results.
+
 ---
 
 ## Physics overview

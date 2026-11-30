@@ -41,7 +41,9 @@ glya = Alya/(4*np.pi)     # HWHM for Lyman lines, in Hz
 
 A3d2p = 6.4651e+7 	    # Einstein A coeff. for 3d-2p
 A3s2p = 6.3143e+6	    # Einstein A coeff. for 3s-2p
-L2s1s = 8.22                # Two photon decay rate from 2s-1s
+L2s1s = 8.2245809           # Two-photon decay rate 2s -> 1s, s^-1 (Goldman 1989; the value of RECFAST, HyRec and CLASS).
+                            # Until 2026-11 this was the rounded 8.22 (-5.6e-4), which raised the background x_e by up to
+                            # 3.4e-4 near z ~ 1000 (sbar_rebuild/step0/background_decomposition.py).
 
 gammae = 1.760859708e7      # gyromagnetic moment of electron in s^{-1}G^{-1}
 sigmat = 0.6652458734e-24   # Thomson cross section

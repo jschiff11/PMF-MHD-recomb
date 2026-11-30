@@ -69,15 +69,28 @@ def alpha1s(z):
     alpha = 1.0e-13*5.596*np.power(Tcmb(z)/1.0e4,-0.6038)/(1.0+(0.3436*np.power(Tcmb(z)/1.0e4,0.4479)))
     return alpha
 
+### RECFAST fudge factor (Seager, Sasselov & Scott 1999). In a three-level-atom calculation, scaling the case-B
+### coefficient alpha_B by F ~ 1.14 mimics the multilevel atom's recombination history. OFF by default (every published
+### result is unfudged). PMHD_FUDGE=1 turns it on for every calculation: alpha_B everywhere (alphab, alphabT) and hence
+### beta_B, which is built from alpha_B by detailed balance (betab). F = PMHD_FUDGE_F (default 1.14). alpha_1s and the
+### logarithmic derivatives d ln alpha_B / d ln T (the T_b response terms) do not change. The background cache, the
+### free-streaming cache and the moment tables then live in separate, tagged files, and the provenance checks refuse to
+### combine fudged and unfudged inputs.
+FUDGE_ON = os.environ.get("PMHD_FUDGE", "0") != "0"
+FUDGE_F = float(os.environ.get("PMHD_FUDGE_F", "1.14")) if FUDGE_ON else 1.0
+BG_TAG = f"_fudge{FUDGE_F:g}" if FUDGE_ON else ""   # suffix of the background-dependent cache files
+
 def alphabT(T):
-    r"""Case-B recombination coefficient as a function of temperature (Pequignot et al. fit, as alphab)."""
-    return (1e-13)*((4.309*(T/10**4)**-0.6166)/(1 + 0.6703*(T/10**4)**0.53))
+    r"""Case-B recombination coefficient as a function of temperature (Pequignot et al. fit, as alphab; times the
+    RECFAST fudge factor when PMHD_FUDGE=1)."""
+    return FUDGE_F*(1e-13)*((4.309*(T/10**4)**-0.6166)/(1 + 0.6703*(T/10**4)**0.53))
 
 def alphab(z):
     r"""
-    Returns Case-B recombination coefficient as a function of redshift
+    Returns Case-B recombination coefficient as a function of redshift (Pequignot et al. fit; times the RECFAST
+    fudge factor when PMHD_FUDGE=1).
     """
-    return (1e-13)*((4.309*(Tcmb(z)/10**4)**-0.6166)/(1 + 0.6703*(Tcmb(z)/10**4)**0.53))
+    return FUDGE_F*(1e-13)*((4.309*(Tcmb(z)/10**4)**-0.6166)/(1 + 0.6703*(Tcmb(z)/10**4)**0.53))
 
 def betab(z):
     r"""
@@ -232,17 +245,19 @@ def sahapol(z):
 
 # --- module-level cached splines (built once at import time) ---
 _xe_zstart = 2300
+_XE_ZSTOP = 89     # background grids end at z = 90 (arange stop); until 2026-11 they ended at z = 201 and every
+                   # x_e below 201 was spline extrapolation, although simulations and transfer functions run to z = 100
 _xe_saha_arr = sahataylor(np.arange(3e4, _xe_zstart, -1))
-_xe_zgrid = np.arange(_xe_zstart, 200, -1)
+_xe_zgrid = np.arange(_xe_zstart, _XE_ZSTOP, -1)
 def _xe_peebles_tight():
     """Homogeneous Peebles solve with tight tolerances (third audit, finding 1): the line departure f_eq - f_bb is a
     near-cancellation at z >= 1750 and inherits the ~1e-8 noise of the default odeint solve. Cached next to the tables;
     PMHD_XE_BG_OLD=1 restores the default-tolerance solve."""
     from scipy.integrate import solve_ivp
-    sol = solve_ivp(lambda z, y: RHSsob(y, z), [_xe_zstart, 200], [sahataylor(_xe_zstart)], method="Radau",
+    sol = solve_ivp(lambda z, y: RHSsob(y, z), [_xe_zstart, _XE_ZSTOP], [sahataylor(_xe_zstart)], method="Radau",
                     rtol=1e-11, atol=1e-13, max_step=1.0, dense_output=True)
     return sol.sol(_xe_zgrid)[0]
-_xe_bg_cache = Path(__file__).resolve().parent / "data/pre_stored_data/xe_peebs_tight.npy"
+_xe_bg_cache = Path(__file__).resolve().parent / f"data/pre_stored_data/xe_peebs_tight{BG_TAG}.npy"
 _xe_bg_provenance = _xe_bg_cache.with_suffix(".json")
 
 
@@ -251,7 +266,8 @@ def _bg_fingerprint():
     equation (PREREG addendum 17, item 3)."""
     return {"codata_set": cons.CODATA_SET, "h": cons.h, "kb": cons.kb, "me": cons.me, "en1": cons.en1, "c": cons.c,
             "H_1100": float(H(1100.0)), "nh_1100": float(nh(1100.0)), "Tcmb_1100": float(Tcmb(1100.0)),
-            "solver": "Radau rtol=1e-11 atol=1e-13 max_step=1 from z=2300 (sahataylor) to z=201, unit steps"}
+            "L2s1s": cons.L2s1s, "alphab_1100": float(alphab(1100.0)), "fudge": FUDGE_F,
+            "solver": f"Radau rtol=1e-11 atol=1e-13 max_step=1 from z=2300 (sahataylor) to z={_XE_ZSTOP + 1}, unit steps"}
 
 
 def _check_bg_fingerprint(recorded, current, rtol=1e-12):
@@ -283,14 +299,14 @@ else:
     except OSError:
         pass
 _xe_hold = splrep(
-    np.flip(np.concatenate([np.linspace(1e11, 3.1e4, 10000), np.arange(3e4, 200, -1)])),
+    np.flip(np.concatenate([np.linspace(1e11, 3.1e4, 10000), np.arange(3e4, _XE_ZSTOP, -1)])),
     np.flip(np.concatenate([np.ones(10000), _xe_saha_arr, _xe_peebs[:, 0]]))
 )
 
 _xesaha2 = sahataylor(np.arange(3e5, 2660, -1))
-_xesaha3 = sahapol(np.arange(2660, 200, -1))
+_xesaha3 = sahapol(np.arange(2660, _XE_ZSTOP, -1))
 _xesaha_hold = splrep(
-    np.flip(np.concatenate([np.linspace(1e11, 3.1e5, 10000), np.arange(3e5, 200, -1)])),
+    np.flip(np.concatenate([np.linspace(1e11, 3.1e5, 10000), np.arange(3e5, _XE_ZSTOP, -1)])),
     np.flip(np.concatenate([np.ones(10000), _xesaha2, _xesaha3]))
 )
 

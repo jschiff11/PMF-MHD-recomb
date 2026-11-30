@@ -38,7 +38,10 @@ zc_path = os.path.join(data_dir, 'zcrossarr.npy')
 # Free-streaming transition lambda = l_MFP = (a n_e sigma_T)^-1 with n_e including the helium electrons (x_e = 1 + 2 f_He when
 # He is fully ionised; manuscript Sec. II A 2 / Table I). PMHD_ZFS_HE=0 reproduces the pre-2026-10-12 hydrogen-only cache.
 ZFS_HE = os.environ.get("PMHD_ZFS_HE", "1") != "0"
-zf_path = os.path.join(data_dir, 'zfsarr_He.npy' if ZFS_HE else 'zfsarr.npy')
+# The free-streaming redshifts depend on the background x_e, so the file is tagged by the RECFAST fudge setting
+# (pars.BG_TAG) and carries a provenance record (the hash of the background it was built on), checked on load.
+zf_path = os.path.join(data_dir, ('zfsarr_He' if ZFS_HE else 'zfsarr') + pars.BG_TAG + '.npy')
+zf_prov_path = zf_path[:-4] + '.json'
 B0_path = os.path.join(data_dir, 'B0arr.npy')
 
 
@@ -84,15 +87,39 @@ def generate_z_arrays(karr=None, lamarr=None):
     os.makedirs(data_dir, exist_ok=True)
     np.save(zc_path, zcrossarr)
     np.save(zf_path, zfsarr)
+    import json
+    with open(zf_prov_path, 'w') as f:
+        json.dump(_background_record(), f, indent=1)
     return zcrossarr, zfsarr
 
 
 # -----------------------------
 # function to load arrays (and optionally regenerate)
 # -----------------------------
+def _background_record():
+    """What the free-streaming cache depends on: the background x_e in use (hash of pars' cache file) and the fudge."""
+    import hashlib
+    if os.environ.get('PMHD_XE_BG_OLD', '0') != '0':
+        return {'background': 'PMHD_XE_BG_OLD default-tolerance solve', 'fudge': pars.FUDGE_F}
+    return {'background_cache': pars._xe_bg_cache.name,
+            'background_sha256': hashlib.sha256(pars._xe_bg_cache.read_bytes()).hexdigest(), 'fudge': pars.FUDGE_F}
+
+
+def _check_zfs_provenance():
+    import json
+    if not os.path.exists(zf_prov_path):
+        raise RuntimeError(f'{zf_path} has no provenance record ({os.path.basename(zf_prov_path)}). The free-streaming '
+                           'redshifts depend on the background x_e: regenerate with load_or_generate_z_arrays(force=True).')
+    rec = json.load(open(zf_prov_path))
+    if rec != _background_record():
+        raise RuntimeError(f'{zf_path} was built on a different background ({rec}) than the one in use '
+                           f'({_background_record()}): regenerate with load_or_generate_z_arrays(force=True).')
+
+
 def load_or_generate_z_arrays(force=False):
     if not os.path.exists(zc_path) or not os.path.exists(zf_path) or force:
         return generate_z_arrays()
+    _check_zfs_provenance()
     zcrossarr = np.load(zc_path)
     zfsarr = np.load(zf_path)
     return zcrossarr, zfsarr
