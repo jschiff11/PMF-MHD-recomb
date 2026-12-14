@@ -19,7 +19,7 @@ advection/lensing displacement), ``n=3`` for ``fred20`` and the velocity rms (Po
 The expressions below are a VERBATIM extraction of the bodies previously inlined in
 ``cross_corr_and_source_fncs.py`` (only the array accessors are renamed, e.g.
 ``ang_avg_dict_master['X'][:,zind]`` -> ``bars['X']``), so the power-spectrum path is
-bit-for-bit unchanged.  This is regression-checked against the committed paper data.
+bit-for-bit unchanged.
 """
 import numpy as np
 from scipy.interpolate import splrep, splev, splint
@@ -378,7 +378,7 @@ def assemble_dop_at_z(bars, abg, moms, cc, bg, reduce_k, coefC_extra=None):
     for key in ('QdopA', 'QdopB', 'QdopC', 'Qdop_p', 'Qdop_m', 'fbarA1', 'fbarB1', 'fbarC1', 'fbar1_p', 'fbar1_m'):
         if key not in moms:
             raise KeyError(f"moment tables lack '{key}': they predate the Doppler/aberration terms. "
-                           "Rebuild the tables, or set PMHD_DOPPLER_TERMS=0 for regression runs.")
+                           "Rebuild the tables, or set PMHD_DOPPLER_TERMS=0 to run without these terms.")
     z, Hz, xe = bg['z'], bg['H'], bg['xe']
     invaH = (1+z)/Hz
     x1s = 1 - xe
