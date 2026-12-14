@@ -36,7 +36,7 @@ Z_NUDEC = 1.0e6 / (8.617333262e-5 * cons.T0) - 1.0
 data_dir = os.path.join(os.path.dirname(__file__), 'pre_stored_data')
 zc_path = os.path.join(data_dir, 'zcrossarr.npy')
 # Free-streaming transition lambda = l_MFP = (a n_e sigma_T)^-1 with n_e including the helium electrons (x_e = 1 + 2 f_He when
-# He is fully ionised; manuscript Sec. II A 2 / Table I). PMHD_ZFS_HE=0 reproduces the pre-2026-10-12 hydrogen-only cache.
+# He is fully ionised; manuscript Sec. II A 2 / Table I). PMHD_ZFS_HE=0 uses the hydrogen-only cache of earlier versions.
 ZFS_HE = os.environ.get("PMHD_ZFS_HE", "1") != "0"
 # The free-streaming redshifts depend on the background x_e, so the file is tagged by the RECFAST fudge setting
 # (pars.BG_TAG) and carries a provenance record (the hash of the background it was built on), checked on load.

@@ -1,10 +1,11 @@
 """
-Referee B, Comment 4 (supplementary): dimensionless baryon density power
+Supplementary check of neglecting e+e- annihilation: dimensionless baryon density power
 spectrum Delta^2_{delta_b}(k), comparing modes initialized at horizon
 crossing (solid) vs re-initialized at z(20 keV) (dotted), for three field
-strengths, using the corrected pipeline (astropy Planck18 H(z), He
+strengths, with the published pipeline (astropy Planck18 H(z), He
 recombination included). Companion to plot_20keV_clumping_pctdiff.py's
-integrated-b(z) figure, shown here at the power-spectrum level.
+integrated-b(z) figure, shown here at the power-spectrum level. The saha_z20
+inputs need the separate z(20 keV) run described there.
 
 Inputs, read from $PMHD_OUTDIR (default: paper_data_plots/data):
   ang_avg/saha/B_{B}pG/ang_avg_k{kind}.pkl       (baseline, init @ zcross)
@@ -98,6 +99,6 @@ for bcount, bind in enumerate(bindarr):
         ax.legend(handles=line_legend_elements, loc='upper left', fontsize=12)
 
 plt.tight_layout()
-out = PLOTDIR / 'referee_B_comment4_power_spectrum_20keV_new.png'
+out = PLOTDIR / 'power_spectrum_20keV.png'
 plt.savefig(out, dpi=150, bbox_inches='tight')
 print('saved', out)

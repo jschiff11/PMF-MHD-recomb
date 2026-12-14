@@ -3,7 +3,7 @@ import numpy as np
 # Physical constants come from the CODATA 2018 set explicitly, not from Astropy's default collection (CODATA 2022 from
 # Astropy 8 on). The shipped background (data/pre_stored_data/xe_peebs_tight.npy) and the moment tables were built with
 # CODATA 2018, and the near-equilibrium cancellation of the line departure turns the 1.4e-9 change of m_e between the two
-# sets into a 0.3% change of the tables at z = 1900 (PREREG addendum 17, item 3). Changing the set requires rebuilding
+# sets into a 0.3% change of the tables at z = 1900. Changing the set requires rebuilding
 # the background and every table; pars.py refuses a background built with other constants.
 CODATA_SET = "codata2018"
 from astropy.constants import codata2018 as const
@@ -42,8 +42,8 @@ glya = Alya/(4*np.pi)     # HWHM for Lyman lines, in Hz
 A3d2p = 6.4651e+7 	    # Einstein A coeff. for 3d-2p
 A3s2p = 6.3143e+6	    # Einstein A coeff. for 3s-2p
 L2s1s = 8.2245809           # Two-photon decay rate 2s -> 1s, s^-1 (Goldman 1989; the value of RECFAST, HyRec and CLASS).
-                            # Until 2026-11 this was the rounded 8.22 (-5.6e-4), which raised the background x_e by up to
-                            # 3.4e-4 near z ~ 1000 (sbar_rebuild/step0/background_decomposition.py).
+                            # Earlier versions used the rounded 8.22 (-5.6e-4), which raised the background x_e by up
+                            # to 3.4e-4 near z ~ 1000.
 
 gammae = 1.760859708e7      # gyromagnetic moment of electron in s^{-1}G^{-1}
 sigmat = 0.6652458734e-24   # Thomson cross section

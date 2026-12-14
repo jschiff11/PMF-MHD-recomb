@@ -47,8 +47,7 @@ The basis-solution index and the multipole normalization convention are the
 two places where an independent implementation is most likely to pick up an
 overall amplitude offset while reproducing the curve shape correctly.
 
-The published Figure 18 (paper_data_plots/plots/18_lyman_alpha_moments.png, made
-before 2026-09) used nm = 30 with simple truncation (closure=False) and no Doppler
+The paper's Figure 8 (paper_data_plots/plots/18_lyman_alpha_moments.png) used nm = 30 with simple truncation (closure=False) and no Doppler
 source (doppler=False), i.e. a ::30 stride. The NRBC at l_max = 14 changes the
 curves by <= 0.8% of their peak at this k.
 
@@ -109,7 +108,7 @@ for zind in (800, 801):
 
 print("computing Lyman-alpha moments ...", time.ctime())
 
-# Non-reflecting closure at ell_max = 14 (nm = 15), as in the production moment tables since 2026-09;
+# Non-reflecting closure at ell_max = 14 (nm = 15), as in the shipped moment tables;
 # the D' bases include the first-order Doppler rate-factor ell=1 source (Eq. 414).  The published
 # figure used hard truncation at ell_max = 29 (nm = 30) without the Doppler source.
 NM_PM1 = 15

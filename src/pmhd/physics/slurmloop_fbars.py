@@ -8,8 +8,8 @@ assemble_fbars_master.py to build the masters and a complete PMHD_TABLES_DIR:
     python assemble_fbars_master.py --fbars-dir $OUTBASE/fbars/f1bars --out-dir <tables_dir> \\
         --f2bars-dir $OUTBASE/fbars/f2bars_dict
 
-Physics defaults (since 2026-09): non-reflecting closure at ell_max = 14 in all three towers and the
-first-order Doppler rate-factor source.  Reproduce the pre-2026-09 tables with
+Physics defaults: non-reflecting closure at ell_max = 14 in all three towers and the
+first-order Doppler rate-factor source.  Reproduce the tables of earlier versions with
     PMHD_FBARS_NM=9 PMHD_FBARS_NMPM1=30 PMHD_FBARS_FLAGS="--no-closure --no-doppler"
 
 Usage (run from anywhere):
@@ -19,11 +19,14 @@ Usage (run from anywhere):
 """
 import subprocess
 import os
+from pathlib import Path
 import sys
 import time
 
-REPO = "/home/jonschiff/PMF-MHD-recomb"
-PY = f"{REPO}/.conda/bin/python"
+# repository root (this file is <repo>/src/pmhd/physics/); override with PMHD_REPO
+REPO = os.environ.get("PMHD_REPO", str(Path(__file__).resolve().parents[3]))
+# interpreter for the jobs: PMHD_PYTHON, else the repo's .conda environment if present, else the one running this driver
+PY = os.environ.get("PMHD_PYTHON") or (f"{REPO}/.conda/bin/python" if os.path.exists(f"{REPO}/.conda/bin/python") else sys.executable)
 OUTBASE = os.environ.get("PMHD_FBARS_OUTBASE", f"{REPO}/data/outputs/fbars_doppler_nrbc14")
 LOGDIR = os.environ.get("PMHD_FBARS_LOGDIR", f"{OUTBASE}/logs")
 ZSIZE = int(os.environ.get("PMHD_FBARS_ZSIZE", 10))

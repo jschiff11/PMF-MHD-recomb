@@ -16,13 +16,13 @@ from scipy.interpolate import splrep, splev, splint
 
 # First-order Newtonian gravity (grad(varphi)/a in the FSR Euler equation, Poisson-sourced by the baryon density):
 # PMHD_GRAVITY=0 switches it off in the FSR-Saha, TLA and T_b-TLA Theta equations, for the phi-subdominance
-# test (paper_data_plots/phi_terms/PREREG.md). Default 1: multiplying by 1.0 is exact, so results are unchanged.
+# test. Default 1: multiplying by 1.0 is exact, so results are unchanged.
 GRAVITY = float(os.environ.get("PMHD_GRAVITY", "1"))
 
 
 # Tight-coupling density: TCmag evolves delta_gamma = delta T_gamma/T_gamma (Eq. 7a, d delta_gamma/dt = (1/3) d delta_b/dt),
 # so the baryon density contrast on the TCR segment is delta_b = 3 delta_gamma. Consumers that read the TCRmag delta column
-# as delta_b multiply by this factor (2026-10-12 fix; PMHD_TCR_DELTA_B=0 reproduces the pre-fix value 1).
+# as delta_b multiply by this factor (PMHD_TCR_DELTA_B=0 restores the value 1 of earlier versions).
 TCR_DELTA_B = 3.0 if os.environ.get("PMHD_TCR_DELTA_B", "1") != "0" else 1.0
 
 
@@ -245,12 +245,12 @@ def sahapol(z):
 
 # --- module-level cached splines (built once at import time) ---
 _xe_zstart = 2300
-_XE_ZSTOP = 89     # background grids end at z = 90 (arange stop); until 2026-11 they ended at z = 201 and every
+_XE_ZSTOP = 89     # background grids end at z = 90 (arange stop); earlier versions ended them at z = 201 and every
                    # x_e below 201 was spline extrapolation, although simulations and transfer functions run to z = 100
 _xe_saha_arr = sahataylor(np.arange(3e4, _xe_zstart, -1))
 _xe_zgrid = np.arange(_xe_zstart, _XE_ZSTOP, -1)
 def _xe_peebles_tight():
-    """Homogeneous Peebles solve with tight tolerances (third audit, finding 1): the line departure f_eq - f_bb is a
+    """Homogeneous Peebles solve with tight tolerances: the line departure f_eq - f_bb is a
     near-cancellation at z >= 1750 and inherits the ~1e-8 noise of the default odeint solve. Cached next to the tables;
     PMHD_XE_BG_OLD=1 restores the default-tolerance solve."""
     from scipy.integrate import solve_ivp
@@ -263,7 +263,7 @@ _xe_bg_provenance = _xe_bg_cache.with_suffix(".json")
 
 def _bg_fingerprint():
     """What the cached background depends on besides the code: the constants set and the values entering the Peebles
-    equation (PREREG addendum 17, item 3)."""
+    equation."""
     return {"codata_set": cons.CODATA_SET, "h": cons.h, "kb": cons.kb, "me": cons.me, "en1": cons.en1, "c": cons.c,
             "H_1100": float(H(1100.0)), "nh_1100": float(nh(1100.0)), "Tcmb_1100": float(Tcmb(1100.0)),
             "L2s1s": cons.L2s1s, "alphab_1100": float(alphab(1100.0)), "fudge": FUDGE_F,
@@ -279,7 +279,7 @@ def _check_bg_fingerprint(recorded, current, rtol=1e-12):
         raise RuntimeError(f"The cached background {_xe_bg_cache.name} was built with different inputs ({', '.join(bad)}): "
                            f"recorded {[recorded.get(k) for k in bad]}, now {[current[k] for k in bad]}. The moment "
                            "tables are built on that background; changing constants or cosmology requires rebuilding the "
-                           "background and every table (PREREG addendum 17).")
+                           "background and every table.")
 
 
 if os.environ.get("PMHD_XE_BG_OLD", "0") != "0":
@@ -429,7 +429,7 @@ def Hprime(z):
     Returns the derivative of the Hubble parameter wrt to redshift, dH/dz
     """
     # dH/dz of the H used everywhere else (astropy Planck18, massive neutrinos): central difference, relative step 1e-5
-    # (truncation ~1e-10, round-off ~1e-11). The pre-2026-10-12 closed form (matter + massless radiation) differed from it by
+    # (truncation ~1e-10, round-off ~1e-11). The closed form of earlier versions (matter + massless radiation) differed from it by
     # up to 4e-4 at z = 600 (PMHD_HPRIME_OLD=1 restores it).
     if os.environ.get("PMHD_HPRIME_OLD", "0") != "0":
         orad = cosmo.Ogamma0 * (1 + cons.Neff * (7.0/8.0) * np.power(4.0/11.0, 4.0/3.0))
@@ -677,7 +677,7 @@ def FSRTLAmag_Tb(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, 
         a=4.309; b=-0.6166; c=0.6703; d=0.53
         return (b + (b-d)*c*(Tbhom(z)/10**4)**d )/(1 + c*(Tbhom(z)/10**4)**d)
 
-    # Third audit, finding 4 (PREREG addenda 12 and 16): the pressure coefficient uses the homogeneous T_b, and so does
+    # The pressure coefficient uses the homogeneous T_b, and so does
     # the alpha_B prefactor of the delta alpha_B response term (dxe2Tb). The background-balance coefficients (dxe2delta,
     # dxe2dxe) keep alpha_B(T_gamma), the value the background x_e and f_eq are solved with: their recombination and
     # photoionisation parts cancel to 1 part in ~500 at z ~ 1400, so a 1e-6 offset of alpha_B would be amplified into a

@@ -182,7 +182,7 @@ def hull(zlist):
 # that dip below e^-1 during recombination but gravitationally regrow after
 # decoupling would be miscounted as damped. Cached next to the FM data;
 # delete the cache file to force recomputation.
-_fm_fsr_cache = DATA / f"Tfs/FM/B_{pg(0)}pG/FSRdelta_fullstate_db3.npy"   # TCR delta_gamma -> FSR delta_b = 3 delta_gamma at the handoff (2026-10-12)
+_fm_fsr_cache = DATA / f"Tfs/FM/B_{pg(0)}pG/FSRdelta_fullstate_db3.npy"   # TCR delta_gamma -> FSR delta_b = 3 delta_gamma at the handoff
 if _fm_fsr_cache.exists():
     FMfsr = np.load(_fm_fsr_cache)
 else:

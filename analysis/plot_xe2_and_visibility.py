@@ -120,8 +120,8 @@ thetaarr_full = np.linspace(0, np.pi, 33)
 epstest = [0, 2, 4, 6, 8, 9]  # epsarr indices for Figure 07: [0,2,4,6,8] for the right panel, 9 (eps=-0.1) for the left
 kLamb = 2 * np.pi / Lambda
 
-# PMHD_CACHEDIR relocates the cache so a run on a different data set (e.g. PMHD_OUTDIR=data_doppler)
-# does not pick up curves cached from another one; default unchanged.
+# PMHD_CACHEDIR relocates the cache so a run on a different data set (another PMHD_OUTDIR)
+# does not pick up curves cached from another one.
 FIG07_CACHE_DIR = Path(os.environ.get("PMHD_CACHEDIR", str(REPO_ROOT / "analysis"))) / ".fig07_local3la_cache"
 _fig07_cache_path = FIG07_CACHE_DIR / "fullavg.npz"
 
@@ -191,7 +191,7 @@ else:
     xefullhold = ((1 + eps_mod * deltafull) * xeplusfull + (1 - eps_mod * deltafull) * xeminusfull
                   - 2 * np.broadcast_to(xe_full(zarr).reshape(1, 1, 1, len(zarr)),
                                         (NK_LOC, len(bindarr_loc), 33, len(zarr))))
-    if _os.environ.get('PMHD_LOCAL_PI2_ZERO', '0') != '0':   # pre-2026-10-12 behaviour: the theta = pi/2 node was zeroed
+    if _os.environ.get('PMHD_LOCAL_PI2_ZERO', '0') != '0':   # earlier behaviour: the theta = pi/2 node was zeroed
         xefullhold[:, :, 16, :] = 0
     print('local-3LA theta=pi/2 node: finite =', bool(np.all(np.isfinite(xefullhold[:, :, 16, :]))),
           ' max|.| =', float(np.nanmax(np.abs(xefullhold[:, :, 16, :]))), ' vs max over all theta =', float(np.nanmax(np.abs(xefullhold))))
@@ -262,7 +262,7 @@ print("saved 07_xe2_curves.png")
 # ---------------------------------------------------------------------------
 # Figure 08: min(xe2) heatmap vs (B0, eps)
 # ---------------------------------------------------------------------------
-# Figs 08-11 use the computed domain only, all 61 fields x NEPS tilts (PREREG addendum 17, item 2): the tilt columns
+# Figs 08-11 use the computed domain only, all 61 fields x NEPS tilts: the tilt columns
 # beyond NEPS are not computed and must not enter an interpolant or a smoothing kernel as zeros.
 EPSC = epsarr[:NEPS]
 XLIM, YLIM = [EPSC[0], EPSC[-1]], [1e12 * B0arr[0], 1e12 * B0arr[-1]]
@@ -353,7 +353,7 @@ zarrfine = np.linspace(600, zarr[zstartind], 100000)
 def refined_peak(g_on_zarr):
     """Peak redshift of a visibility history: the zero of the derivative of its cubic spline (all 1300 redshifts),
     bracketed around the maximum on the fine grid. Used identically for the no-field and the perturbed visibility,
-    so a zero perturbation gives a zero shift (PREREG addendum 17, item 1)."""
+    so a zero perturbation gives a zero shift."""
     tck = splrep(zarr[::-1], g_on_zarr[::-1])
     i = int(np.argmax(splev(zarrfine, tck)))
     lo, hi = zarrfine[max(i - 1, 0)], zarrfine[min(i + 1, len(zarrfine) - 1)]

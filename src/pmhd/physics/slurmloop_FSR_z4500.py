@@ -1,7 +1,7 @@
 """
-SLURM driver (gitignored) for the He-inclusive z4500 FSR-saha diagnostic
-variant (FSR_saha_Tfs_z4500.py). Tiny scope, matching the notebook's
-Stokes-parameter panel (cells 20-21): bindarr[::3] = [0,30,60] x
+SLURM driver for the He-inclusive z4500 FSR-saha diagnostic
+variant (FSR_saha_Tfs_z4500.py). Tiny scope, matching the paper's
+Stokes-parameter figure (Fig. 4, 02_stokes_by_evolution_z4500.png): bindarr[::3] = [0,30,60] x
 kind in range(3,73,10) = [3,13,23,33,43,53,63] (7 k, capped at 68).
 
 One job per bind, looping its 7 k values.
@@ -11,12 +11,17 @@ Usage (from anywhere):
 """
 import subprocess
 import os
+from pathlib import Path
+import sys
 import time
 
-REPO = "/home/jonschiff/PMF-MHD-recomb"
-PY = f"{REPO}/.conda/bin/python"
-OUTDIR = os.environ.get("PMHD_OUTDIR", "/home/jonschiff/PMF-MHD-recomb/paper_data_plots/data")
-LOGDIR = "/home/jonschiff/lib/PRD/He_rec/logs"
+# repository root (this file is <repo>/src/pmhd/physics/); override with PMHD_REPO
+REPO = os.environ.get("PMHD_REPO", str(Path(__file__).resolve().parents[3]))
+# interpreter for the jobs: PMHD_PYTHON, else the repo's .conda environment if present, else the one running this driver
+PY = os.environ.get("PMHD_PYTHON") or (f"{REPO}/.conda/bin/python" if os.path.exists(f"{REPO}/.conda/bin/python") else sys.executable)
+OUTDIR = os.environ.get("PMHD_OUTDIR", f"{REPO}/paper_data_plots/data")
+# logs live with the run they belong to
+LOGDIR = os.environ.get("PMHD_LOGDIR", os.path.join(OUTDIR, "logs"))
 BINDS = [0, 30, 60]
 KINDS = [k for k in range(3, 73, 10) if k < 69]  # [3,13,23,33,43,53,63]
 

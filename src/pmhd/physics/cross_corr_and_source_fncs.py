@@ -87,7 +87,7 @@ def main(input_bind, input_epsind):
     fred20 = np.zeros(len(zarr))
     fproc = np.zeros(len(zarr))
     fadveclens = np.zeros(len(zarr))
-    fgrav11 = np.zeros(len(zarr))    # Eq. (54) gravitational-redshift term (manuscript sync 2026-10)
+    fgrav11 = np.zeros(len(zarr))    # Eq. (54) gravitational-redshift term
     # rest-frame-monopole (Doppler/aberration) terms, Eqs. (420)+(416), (421), (417)
     use_dop = doppler_terms_enabled()
     fdop = np.zeros(len(zarr)); fdopbar = np.zeros(len(zarr)); fv2 = np.zeros(len(zarr))
