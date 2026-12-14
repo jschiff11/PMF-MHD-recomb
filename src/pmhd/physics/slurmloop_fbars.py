@@ -19,11 +19,14 @@ Usage (run from anywhere):
 """
 import subprocess
 import os
+from pathlib import Path
 import sys
 import time
 
-REPO = "/home/jonschiff/PMF-MHD-recomb"
-PY = f"{REPO}/.conda/bin/python"
+# repository root (this file is <repo>/src/pmhd/physics/); override with PMHD_REPO
+REPO = os.environ.get("PMHD_REPO", str(Path(__file__).resolve().parents[3]))
+# interpreter for the jobs: PMHD_PYTHON, else the repo's .conda environment if present, else the one running this driver
+PY = os.environ.get("PMHD_PYTHON") or (f"{REPO}/.conda/bin/python" if os.path.exists(f"{REPO}/.conda/bin/python") else sys.executable)
 OUTBASE = os.environ.get("PMHD_FBARS_OUTBASE", f"{REPO}/data/outputs/fbars_doppler_nrbc14")
 LOGDIR = os.environ.get("PMHD_FBARS_LOGDIR", f"{OUTBASE}/logs")
 ZSIZE = int(os.environ.get("PMHD_FBARS_ZSIZE", 10))

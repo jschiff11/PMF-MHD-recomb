@@ -1,5 +1,5 @@
 """
-SLURM driver (gitignored) for the helium Tb (baryon-heating) cross-corr / xe2 /
+SLURM driver for the helium Tb (baryon-heating) cross-corr / xe2 /
 visibility stage, for a specific set of (bind, epsind) pairs -- not a full
 cross product. Per bind, one job looping that bind's requested epsind list:
 
@@ -21,16 +21,20 @@ Usage (from anywhere):
 """
 import subprocess
 import os
+from pathlib import Path
+import sys
 import time
 from collections import defaultdict
 
-REPO = "/home/jonschiff/PMF-MHD-recomb"
-PY = f"{REPO}/.conda/bin/python"
-OUTDIR = os.environ.get("PMHD_OUTDIR", "/home/jonschiff/PMF-MHD-recomb/paper_data_plots/data")
-# logs live with the run they belong to (previously a shared /home/jonschiff/lib/PRD/He_rec/logs)
+# repository root (this file is <repo>/src/pmhd/physics/); override with PMHD_REPO
+REPO = os.environ.get("PMHD_REPO", str(Path(__file__).resolve().parents[3]))
+# interpreter for the jobs: PMHD_PYTHON, else the repo's .conda environment if present, else the one running this driver
+PY = os.environ.get("PMHD_PYTHON") or (f"{REPO}/.conda/bin/python" if os.path.exists(f"{REPO}/.conda/bin/python") else sys.executable)
+OUTDIR = os.environ.get("PMHD_OUTDIR", f"{REPO}/paper_data_plots/data")
+# logs live with the run they belong to
 LOGDIR = os.environ.get("PMHD_LOGDIR", os.path.join(OUTDIR, "logs"))
 # moment tables to read (pmhd.data.tables) and whether the Doppler/aberration second-order terms are on
-TABLES_DIR = os.environ.get("PMHD_TABLES_DIR", "/home/jonschiff/PMF-MHD-recomb/src/pmhd/data/pre_stored_data")
+TABLES_DIR = os.environ.get("PMHD_TABLES_DIR", f"{REPO}/src/pmhd/data/pre_stored_data")
 DOPPLER_TERMS = os.environ.get("PMHD_DOPPLER_TERMS", "1")
 
 # union of: {(b, 9) for b in [0,10,20,30,40,50,60]} and {(10, e) for e in [0,4,8,12,16,20]}
