@@ -70,7 +70,7 @@ def main(input_bind, input_epsind):
 
     paball    = pars.pab(zarr)
     pscall    = 1 - paball
-    # third audit, finding 4 (PREREG addenda 12, 16): the delta f_eq linearisation coefficients use alpha_B(T_gamma),
+    # The delta f_eq linearisation coefficients use alpha_B(T_gamma),
     # consistent with the background f_eq the tables are built on; alpha_B(T_b) only in the delta alpha_B response epsT
     # (PMHD_TB_COEFF_TG=1 restores T_gamma there too)
     alphaball = pars.alphab(zarr)
@@ -142,9 +142,9 @@ def main(input_bind, input_epsind):
     fred20     = np.zeros(len(zarr))
     fproc      = np.zeros(len(zarr))
     fadveclens = np.zeros(len(zarr))
-    fgrav11    = np.zeros(len(zarr))   # Eq. (54) gravitational-redshift term (manuscript sync 2026-10)
+    fgrav11    = np.zeros(len(zarr))   # Eq. (54) gravitational-redshift term
     # rest-frame-monopole (Doppler/aberration) terms -- shared implementation in source_assembly;
-    # the pre-existing inline terms above are left untouched so regression mode stays bit-identical
+    # the inline terms above are left untouched so PMHD_DOPPLER_TERMS=0 stays bit-identical to earlier versions
     use_dop = doppler_terms_enabled()
     fdop = np.zeros(len(zarr)); fdopbar = np.zeros(len(zarr)); fv2 = np.zeros(len(zarr))
     reduce_dop = splint_reducer(karr, epsarr[input_epsind])

@@ -1,8 +1,8 @@
-"""First-order transfer-function solves with component-scaled absolute tolerances (PREREG addenda 20-22).
+"""First-order transfer-function solves with component-scaled absolute tolerances.
 
 The transfer-function states mix an O(1) magnetic component with fluid and ionization components that, in weak-field
 low-k modes, are 1e-8..1e-12 (delta x_e; at the lowest k also delta, Theta, Phi). One shared absolute tolerance leaves
-the error of those components uncontrolled (addenda 18, 19). With ``PMHD_ATOL_SCALED=1`` (the default since 2026-10-16)
+the error of those components uncontrolled. With ``PMHD_ATOL_SCALED=1`` (the default)
 the solve is repeated with a per-component absolute tolerance
 
     atol_i = PMHD_ATOL_FRAC * rtol * s_i,
@@ -11,8 +11,8 @@ where s_i is the largest |y_i| on the output grid of the previous pass (the firs
 s_i is stable within a factor 2 or ``PMHD_ATOL_PASSES`` passes are done. A component that is identically zero keeps the
 scalar atol, and a failed pass raises. An LSODA pass that runs longer than ``PMHD_ATOL_LSODA_BUDGET`` seconds (default
 2400, as the production run wrapper; 0 disables) is redone with Radau and the same tolerances: LSODA stalls on the
-stiffest strong-field TLA and T_b modes at these tolerances (addendum 21). ``PMHD_ATOL_SCALED=0`` makes the single
-production call unchanged (bit-identical to the outputs before the switch existed, e.g. ``data_final4``).
+stiffest strong-field TLA and T_b modes at these tolerances. ``PMHD_ATOL_SCALED=0`` keeps the single solver call with
+the scalar tolerances, bit-identical to earlier versions (the final data set of the paper was computed this way).
 """
 import os
 import signal

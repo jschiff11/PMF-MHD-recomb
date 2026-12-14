@@ -158,7 +158,7 @@ def unpack_f2bars(f2bars_m0_master, f2bars_m1_master, f2bars_p1_master):
     """Unpack the per-k Lyman-alpha Boltzmann moment columns needed by :func:`assemble_at_z`."""
     m0, m1, p1 = f2bars_m0_master, f2bars_m1_master, f2bars_p1_master
     out = _unpack_core(m0, m1, p1)
-    # rest-frame-monopole (Doppler/aberration) keys: present only in tables built since 2026-09
+    # rest-frame-monopole (Doppler/aberration) keys: present in the shipped tables, absent from older table sets
     if 'Qdop_mom1_total' in m0:
         out.update(
             QdopA=m0['Qdop_mom1_total'][:,0], QdopB=m0['Qdop_mom1_total'][:,1], QdopC=m0['Qdop_mom1_total'][:,2],
@@ -289,13 +289,13 @@ def assemble_at_z(bars, abg, moms, bg, reduce_k):
     # (without this factor fred20 is ~1000x too large and dominates ftot).
     # Coefficient (Eq. B30): the two surviving monopole terms of (B29), -2<phi Theta>/(3a) and (4/3a)<v.grad phi>,
     # add with <v.grad phi> = -<phi Theta> (integration by parts) to -2<phi Theta>/a = 8 pi G rho_b a <delta Theta>/k^2,
-    # i.e. 8 pi G rho_b a/(H c^2). The pre-2026-10 code used 16 pi/3 (PMHD_B30_OLD=1 reproduces it).
+    # i.e. 8 pi G rho_b a/(H c^2). Earlier versions used 16 pi/3 (PMHD_B30_OLD=1 reproduces it).
     _c30 = (16/3) if b30_old_coefficient() else 8.0
     fred20 = moms['dfdnu'] * ((1+z)/(Hz * cons.c**2) ) * reduce_k(
             _c30 * np.pi * cons.G * cosmo.Ob0*cosmo.critical_density0.value * (1+z) * bars['deltamThetabar'], 3)
 
     # Eqs. (B32) + (B37): advection -(8 pi G rho_b a/(3 c H nu)) and lensing -(16 pi G rho_b a/(3 c H nu)) act on the
-    # same l=1 bracket and add to -(8 pi G rho_b a/(c H nu)), i.e. 3x the -8pi/3 that the code carried until 2026-10-08
+    # same l=1 bracket and add to -(8 pi G rho_b a/(c H nu)), i.e. 3x the -8pi/3 of earlier versions
     # (PMHD_ADVLENS_OLD=1 reproduces it). The 1/nu is carried by Deltah (x-variable form of the frequency derivative).
     _cadv = 1.0 if advlens_old_coefficient() else 3.0
     fadveclens = - ( (8*np.pi * cons.G * cosmo.Ob0*cosmo.critical_density0.value * Dh * (1+z)**2 )/(3*cons.c*Hz)  ) * _cadv * reduce_k(
@@ -310,14 +310,14 @@ def assemble_at_z(bars, abg, moms, bg, reduce_k):
 #  rest-frame-monopole (Doppler / aberration) second-order terms
 # ---------------------------------------------------------------------------
 def doppler_terms_enabled():
-    """Doppler/aberration second-order terms are on unless PMHD_DOPPLER_TERMS=0 (regression mode)."""
+    """Doppler/aberration second-order terms are on unless PMHD_DOPPLER_TERMS=0 (earlier versions)."""
     import os
     return os.environ.get("PMHD_DOPPLER_TERMS", "1") != "0"
 
 
 def _switch(name, default="1"):
-    """Environment switch for the 2026-10 manuscript-sync terms (paper_data_plots/manuscript_sync/PREREG.md).
-    Each defaults to on; set to 0 to reproduce the pre-sync (data_doppler) outputs."""
+    """Environment switch: True unless the variable is "0" (unset: ``default``). The switches for terms added to
+    match the paper default to on (0 reproduces earlier versions); the *_OLD switches default to off."""
     import os
     return os.environ.get(name, default) != "0"
 
@@ -333,7 +333,7 @@ def grav11_enabled():
 
 
 def b30_old_coefficient():
-    """Eq. (B30): True reproduces the pre-sync coefficient 16 pi G rho_b a/(3 H c^2) instead of 8 pi G rho_b a/(H c^2)."""
+    """Eq. (B30): True reproduces the earlier coefficient 16 pi G rho_b a/(3 H c^2) instead of 8 pi G rho_b a/(H c^2)."""
     return _switch("PMHD_B30_OLD", "0")
 
 
@@ -342,14 +342,14 @@ def dalpha_feq_enabled():
     delta_alphaB = (dln alpha_B/dln T_b) delta_Tb through the n = 2 balance (Eq. 24):
         delta f_eq ⊃ n_H x_e^2 alpha_B delta_alphaB / (x_1s [3 A P_esc + Lambda_2s1s + 4 beta_B]),
     the delta_b recombination source of alpha_eq with delta_b -> delta_alphaB. PMHD_DALPHA_FEQ=0 reproduces the
-    pre-2026-10-12 T_b outputs (manuscript_sync/PREREG.md addendum 8)."""
+    T_b outputs of earlier versions."""
     return _switch("PMHD_DALPHA_FEQ")
 
 
 def advlens_old_coefficient():
-    """Eqs. (B32)+(B37): True reproduces the pre-2026-10-08 advection+lensing coefficient -8 pi G rho_b a/(3 c H nu)
-    (the sum +8pi/3 - 16pi/3 of the earlier manuscript); the manuscript now has -8pi/3 - 16pi/3 = -8 pi G rho_b a/(c H nu),
-    confirmed by the direct real-field evaluation (research_runs/claude_slurm/sync/oddl_sign_checks_v2.py)."""
+    """Eqs. (B32)+(B37): True reproduces the advection+lensing coefficient of earlier versions, -8 pi G rho_b a/(3 c H nu)
+    (the sum +8pi/3 - 16pi/3 of an earlier draft); the paper has -8pi/3 - 16pi/3 = -8 pi G rho_b a/(c H nu),
+    confirmed by a direct real-field evaluation."""
     return _switch("PMHD_ADVLENS_OLD", "0")
 
 
@@ -390,8 +390,8 @@ def assemble_dop_at_z(bars, abg, moms, cc, bg, reduce_k, coefC_extra=None):
 
     # Overall sign (manuscript Eq. B20, +2/(3ck)): the real-field spatial average of the odd-l product
     # 2<(v.n/c) delta f^(1)> was evaluated directly in the (-i)^l convention of Eq. 40 (which the hierarchies use)
-    # and agrees with B20; the earlier write-up's Eq. 406 (-2/3ck) dropped the complex conjugation of that average.
-    # PMHD_DOP_SIGN_OLD=1 reproduces the pre-2026-10-07 sign (paper_data_plots/manuscript_sync/PREREG.md, addendum 1).
+    # and agrees with B20; an earlier write-up (-2/3ck) dropped the complex conjugation of that average.
+    # PMHD_DOP_SIGN_OLD=1 reproduces the sign of earlier versions.
     sgn = -1.0 if _switch("PMHD_DOP_SIGN_OLD", "0") else +1.0
 
     def combo(QA, QB, QC, Qp, Qm):
@@ -455,8 +455,8 @@ def solve_x1squad(zarr, cross_corr, sbar2, abar2, cbar2, cont, xe_full,
     zspan : (z_start, z_end), optional
         Integration range; defaults to ``(zarr[0], zarr[-1])``.
     max_step : float, optional
-        Largest LSODA step in z (default 1.0, the z-grid spacing). Unbounded steps (the pre-2026-09-25
-        behaviour, ``max_step=np.inf``) let LSODA stride across z ~ 1500-1900 where x1s^(2) is small, and the
+        Largest LSODA step in z (default 1.0, the z-grid spacing). Unbounded steps (the behaviour of
+        earlier versions, ``max_step=np.inf``) let LSODA stride across z ~ 1500-1900 where x1s^(2) is small, and the
         dense-output interpolant between those steps was off by up to 3.8% of max|xe2| (5 pG, eps = -0.01).
 
     Returns
@@ -471,8 +471,7 @@ def solve_x1squad(zarr, cross_corr, sbar2, abar2, cbar2, cont, xe_full,
     _tck_dxedxecross   = splrep(_zarr_flip, cross_corr['xerms'][::-1])
     # Eq. (63): the convective-derivative term +(1/a)<Theta^(1) delta x_e^(1)> in d<delta x_e^(2)>/dt enters
     # dx_1s^(2)/dt (x_1s^(2) = -<delta x_e^(2)>) as -(1+z)<Theta delta x_e>, i.e. it adds to the subtracted
-    # continuum term. It is folded into the same spline as `cont` (this reproduces the pre-registered analysis
-    # research_runs/claude_slurm/xeadv exactly). Theta = div v in s^-1 (cross_corr['xeThetacross']).
+    # continuum term. It is folded into the same spline as `cont`. Theta = div v in s^-1 (cross_corr['xeThetacross']).
     cont_eff = cont + ((1 + zarr)*cross_corr['xeThetacross'] if eq63_term_enabled() else 0.0)
     _tck_conterm       = splrep(_zarr_flip, cont_eff[::-1])
     _tck_abar2         = splrep(np.flip(zarr), np.flip(abar2))

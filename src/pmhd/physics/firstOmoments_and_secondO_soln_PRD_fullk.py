@@ -39,7 +39,7 @@ def main(input_nm, input_nmpm1, input_xsteps, input_zchunk, outbase=None,
 
     closure : non-reflecting closure on the m=+-1 towers (m=0 always has it); False = hard truncation.
     doppler : first-order Doppler rate-factor ell=1 source in the Theta (B') and D^pm' bases.
-    closure=False, doppler=False, nm=9, nmpm1=30 reproduces the pre-2026-09 production tables.
+    closure=False, doppler=False, nm=9, nmpm1=30 reproduces the tables of earlier versions.
     Extra keys for the rest-frame-monopole (Doppler/aberration) second-order terms, per column:
       Qdop_mom1_total : line-average of D_nu^-1[ -tau p_sc (phi m1 + (1/2) d/dx(phi dm1/dx)) - (1/2) tau phi m1 ]
                         (Eqs. 420 + 416 applied to the ell=1 moment)
@@ -105,7 +105,7 @@ def main(input_nm, input_nmpm1, input_xsteps, input_zchunk, outbase=None,
         for kind in range(len(karr)):
             for j in range(3):
                 p1_mom_total_dict[f'dx_mom{j}_total'][kind,:,0] = splev(
-                    output_xs, splrep(output_xs, p1_mom_total_dict[f'mom{j}_total'][kind,:,0]), der = 1)   # 1-D y for splrep (third audit, finding 2)
+                    output_xs, splrep(output_xs, p1_mom_total_dict[f'mom{j}_total'][kind,:,0]), der = 1)   # 1-D y for splrep
                 m1_mom_total_dict[f'dx_mom{j}_total'][kind,:,0] = splev(
                     output_xs, splrep(output_xs, m1_mom_total_dict[f'mom{j}_total'][kind,:,0]), der = 1)
                 for s in range(3):
@@ -190,11 +190,11 @@ def main(input_nm, input_nmpm1, input_xsteps, input_zchunk, outbase=None,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    # production since 2026-09: non-reflecting closure at ell_max = 14 in all three towers
+    # defaults (the shipped tables): non-reflecting closure at ell_max = 14 in all three towers
     parser.add_argument("--nm", type=int, default=15)
     parser.add_argument("--nmpm1", type=int, default=15)
     parser.add_argument("--zsize", type=int, default=10, help="z-indices per chunk (130 chunks for 1300 z)")
-    parser.add_argument("--no-closure", action="store_true", help="hard truncation on m=+-1 (pre-2026-09)")
+    parser.add_argument("--no-closure", action="store_true", help="hard truncation on m=+-1 (earlier versions)")
     parser.add_argument("--no-doppler", action="store_true", help="omit the first-order Doppler ell=1 source")
     parser.add_argument("--xsteps", type=int, default=100001)
     parser.add_argument("--zchunk", type=int, default=0)

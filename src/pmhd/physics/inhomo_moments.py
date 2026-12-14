@@ -521,7 +521,7 @@ def boltz2fullz(z_arr,zin,zfin,sourcearr,sourcenum,xe_total,steps):
 def fullz(z_arr,zin,zfin,k,xe_total,nm,steps,psd,doppler=True):
     """
     Computes all moments of the scalar (m=0) perturbed boltzmann equation with Non-reflecting boundary conditions using finite difference methods. 
-    Sovler goes out to \pm 1000 doppler widths from the line center.
+    Solver goes out to +-1000 doppler widths from the line center.
     
     Parameters
     ----------
@@ -531,7 +531,7 @@ def fullz(z_arr,zin,zfin,k,xe_total,nm,steps,psd,doppler=True):
     zin : initial index for z_arr over which you wish to solve boltzmann equation 
     zfin : final index for z_arr over which you wish to solve boltzmann equation 
         
-    k : the wavenumber in cm^-1 (k_grid() units).  NOTE: until 2026-09 this solver divided by cons.mpc a
+    k : the wavenumber in cm^-1 (k_grid() units).  NOTE: earlier versions of this solver divided by cons.mpc a
         second time, i.e. it expected Mpc^-1 and silently suppressed free streaming for cm^-1 input.
         No production output depended on it; it now uses cm^-1 like fullk/fullzp1/fullzm1.
     
@@ -539,7 +539,7 @@ def fullz(z_arr,zin,zfin,k,xe_total,nm,steps,psd,doppler=True):
     
     nm-1 : the moment at which you truncate the hierarchy. Non-reflecting boundary conditions are used. 
 
-    steps : defines the size of the doppler width array. \delta x (the doppler width in between each bin) is given by 2000/(steps-1)
+    steps : defines the size of the doppler width array. delta x (the doppler width in between each bin) is given by 2000/(steps-1)
     
     psd  : the homogeneous phase space density solution. For efficiency purposes, it is useful to not compute this internally and instead prescribe the psd. 
     The psd array must be defined over all redshifts in z_arr.  
@@ -676,7 +676,7 @@ def fullz(z_arr,zin,zfin,k,xe_total,nm,steps,psd,doppler=True):
 def fullzp1(z_arr,zin,zfin,k,xe_total,nm,steps,psd,closure=True,doppler=True):
     """
     Computes all moments of the m=1 perturbed boltzmann equation with a non-reflecting closure at ell_max = nm-1 (closure=False: simple truncation) using finite difference methods. 
-    Sovler goes out to \pm 1000 doppler widths from the line center.
+    Solver goes out to +-1000 doppler widths from the line center.
     
     Parameters
     ----------
@@ -694,13 +694,13 @@ def fullzp1(z_arr,zin,zfin,k,xe_total,nm,steps,psd,closure=True,doppler=True):
 
     closure : if True (default), non-reflecting closure at ell_max = nm-1: the ell_max diagonal gets
     -dx*|tvsh|*nrbc_alpha(nm-1, 1), alpha_(L,1) = sqrt((L^2-1)/(4L^2-1)), as in fullkp1/fullkm1.
-    If False, simple truncation (cutoff B.C. on the advection term at j = nm-1), the pre-2026-09
-    behaviour (the published Figure 18 used this with nm = 30).
+    If False, simple truncation (cutoff B.C. on the advection term at j = nm-1), the behaviour of
+    earlier versions (the shipped 18_lyman_alpha_moments.png, the paper's Figure 8, used this with nm = 30).
 
     doppler : if True (default), add the first-order Doppler rate-factor source +1/2 (aH/ck) df/dx at
     ell=1 (code normalization), as in fullkp1.
 
-    steps : defines the size of the doppler width array. \delta x (the doppler width in between each bin) is given by 2000/(steps-1)
+    steps : defines the size of the doppler width array. delta x (the doppler width in between each bin) is given by 2000/(steps-1)
     
     psd  : the homogeneous phase space density solution. For efficiency purposes, it is useful to not compute this internally and instead prescribe the psd. 
     The psd array must be defined over all redshifts in z_arr.  
@@ -801,7 +801,7 @@ def fullzp1(z_arr,zin,zfin,k,xe_total,nm,steps,psd,closure=True,doppler=True):
 def fullzm1(z_arr,zin,zfin,k,xe_total,nm,steps,psd,closure=True,doppler=True):
     """
     Computes all moments of the m=-1 perturbed boltzmann equation with a non-reflecting closure at ell_max = nm-1 (closure=False: simple truncation) using finite difference methods. 
-    Sovler goes out to \pm 1000 doppler widths from the line center.
+    Solver goes out to +-1000 doppler widths from the line center.
     
     Parameters
     ----------
@@ -819,13 +819,13 @@ def fullzm1(z_arr,zin,zfin,k,xe_total,nm,steps,psd,closure=True,doppler=True):
 
     closure : if True (default), non-reflecting closure at ell_max = nm-1: the ell_max diagonal gets
     -dx*|tvsh|*nrbc_alpha(nm-1, 1), alpha_(L,1) = sqrt((L^2-1)/(4L^2-1)), as in fullkp1/fullkm1.
-    If False, simple truncation (cutoff B.C. on the advection term at j = nm-1), the pre-2026-09
-    behaviour (the published Figure 18 used this with nm = 30).
+    If False, simple truncation (cutoff B.C. on the advection term at j = nm-1), the behaviour of
+    earlier versions (the shipped 18_lyman_alpha_moments.png, the paper's Figure 8, used this with nm = 30).
 
     doppler : if True (default), add the first-order Doppler rate-factor source +1/6 (aH/ck) df/dx at
     ell=1 (code normalization), as in fullkm1.
 
-    steps : defines the size of the doppler width array. \delta x (the doppler width in between each bin) is given by 2000/(steps-1)
+    steps : defines the size of the doppler width array. delta x (the doppler width in between each bin) is given by 2000/(steps-1)
     
     psd  : the homogeneous phase space density solution. For efficiency purposes, it is useful to not compute this internally and instead prescribe the psd. 
     The psd array must be defined over all redshifts in z_arr.  

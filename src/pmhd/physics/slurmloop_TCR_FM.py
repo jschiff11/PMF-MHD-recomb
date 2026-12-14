@@ -5,8 +5,8 @@ TCR_Tfs_FM.py solves the same TCmag equation as the standard TCR, with a
 density-seeded IC [1,0,0,0] instead of the magnetically-seeded [0,0,0,1]. One
 job per bind, looping all 69 k internally.
 
-Needed only for bindarr = [0,10,20,30,40,50,60] (the notebook's bindarr), per
-the paper_plot_new.ipynb reproduction plan.
+Needed only for bindarr = [0,10,20,30,40,50,60], the fields read by
+analysis/plot_transfer_and_damping.py.
 
 Usage (from anywhere):
     python slurmloop_TCR_FM.py            # default: bindarr [0,10,...,60]

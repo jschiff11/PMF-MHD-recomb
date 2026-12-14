@@ -8,8 +8,8 @@ assemble_fbars_master.py to build the masters and a complete PMHD_TABLES_DIR:
     python assemble_fbars_master.py --fbars-dir $OUTBASE/fbars/f1bars --out-dir <tables_dir> \\
         --f2bars-dir $OUTBASE/fbars/f2bars_dict
 
-Physics defaults (since 2026-09): non-reflecting closure at ell_max = 14 in all three towers and the
-first-order Doppler rate-factor source.  Reproduce the pre-2026-09 tables with
+Physics defaults: non-reflecting closure at ell_max = 14 in all three towers and the
+first-order Doppler rate-factor source.  Reproduce the tables of earlier versions with
     PMHD_FBARS_NM=9 PMHD_FBARS_NMPM1=30 PMHD_FBARS_FLAGS="--no-closure --no-doppler"
 
 Usage (run from anywhere):

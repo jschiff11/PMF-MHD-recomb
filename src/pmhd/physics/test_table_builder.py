@@ -1,4 +1,4 @@
-"""Smoke test of the moment-table builder entry point (third audit, finding 2).
+"""Smoke test of the moment-table builder entry point.
 
 Runs firstOmoments_and_secondO_soln_PRD_fullk.main for one redshift at reduced resolution and checks that all three
 towers (m = 0, +1, -1) and the first-order line averages are written and finite, and that the signed-m dictionaries carry

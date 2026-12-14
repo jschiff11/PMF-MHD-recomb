@@ -80,7 +80,7 @@ def pairs_by_bind(pairs):
 if __name__ == "__main__":
     os.makedirs(LOGDIR, exist_ok=True)
     pairs = DEFAULT_PAIRS
-    if os.environ.get("PMHD_TB_BINDS"):   # optional subset, e.g. PMHD_TB_BINDS=10,30,50 for a pilot
+    if os.environ.get("PMHD_TB_BINDS"):   # optional subset, e.g. PMHD_TB_BINDS=10,30,50 for a test run
         keep = {int(b) for b in os.environ["PMHD_TB_BINDS"].split(",")}
         pairs = [(b, e) for b, e in DEFAULT_PAIRS if b in keep]
     by_bind = pairs_by_bind(pairs)

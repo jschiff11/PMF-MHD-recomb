@@ -1,8 +1,10 @@
 """
-Referee B, Comment 4: percent difference in the clumping factor b(z) induced
+Supplementary check: percent difference in the clumping factor b(z) induced
 by ignoring e+e- annihilation, i.e. re-initializing modes that cross the
-horizon before T = 20 keV at z(20 keV) instead of zcross (kinds 0-22), using
-the corrected pipeline (astropy Planck18 H(z), helium recombination included).
+horizon before T = 20 keV at z(20 keV) instead of zcross (kinds 0-22), with
+the published pipeline (astropy Planck18 H(z), helium recombination included). The
+saha_z20 inputs come from a separate run of the TCR and Saha-FSR stages initialized at
+z(20 keV), whose driver scripts are not part of this repository.
 
 Clumping factor (Saha), per the standard definition:
     b(z) = |eps|/4 * (Lambda/2pi)^eps
@@ -99,6 +101,6 @@ ax.legend(fontsize=13)
 ax.set_xlim(zarr.max(), zarr.min())  # high z on the left
 
 plt.tight_layout()
-out = PLOTDIR / 'referee_B_comment4_clumping_pctdiff_20keV.png'
+out = PLOTDIR / 'clumping_pctdiff_20keV.png'
 plt.savefig(out, dpi=150, bbox_inches='tight')
 print('saved', out)
