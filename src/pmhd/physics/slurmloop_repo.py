@@ -1,5 +1,5 @@
 """
-SLURM driver (gitignored) for the helium-recombination repo pipeline.
+SLURM driver for the helium-recombination repo pipeline.
 
 Runs the transfer-function scripts (TCR_Tfs -> FSR_saha_Tfs ->
 angle_avging_saha) over the requested B0 indices, forcing imports to the
@@ -30,13 +30,17 @@ Env vars:
 """
 import subprocess
 import os
+from pathlib import Path
 import sys
 import time
 
-REPO = "/home/jonschiff/PMF-MHD-recomb"
-PY = f"{REPO}/.conda/bin/python"
-OUTDIR = os.environ.get("PMHD_OUTDIR", "/home/jonschiff/PMF-MHD-recomb/paper_data_plots/data")
-LOGDIR = "/home/jonschiff/lib/PRD/He_rec/logs"
+# repository root (this file is <repo>/src/pmhd/physics/); override with PMHD_REPO
+REPO = os.environ.get("PMHD_REPO", str(Path(__file__).resolve().parents[3]))
+# interpreter for the jobs: PMHD_PYTHON, else the repo's .conda environment if present, else the one running this driver
+PY = os.environ.get("PMHD_PYTHON") or (f"{REPO}/.conda/bin/python" if os.path.exists(f"{REPO}/.conda/bin/python") else sys.executable)
+OUTDIR = os.environ.get("PMHD_OUTDIR", f"{REPO}/paper_data_plots/data")
+# logs live with the run they belong to
+LOGDIR = os.environ.get("PMHD_LOGDIR", os.path.join(OUTDIR, "logs"))
 NKIND = 69
 NBIND = 61
 KCHUNK = int(os.environ.get("PMHD_KCHUNK", "10"))

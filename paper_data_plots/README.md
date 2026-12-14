@@ -158,8 +158,10 @@ to its submitted jobs:
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `PMHD_OUTDIR` | pipeline output directory | `/home/jonschiff/PMF-MHD-recomb/paper_data_plots/data` (edit on another clone) |
-| `PMHD_TABLES_DIR` | moment tables | `src/pmhd/data/pre_stored_data` |
+| `PMHD_REPO` | repository root used in the job scripts | the clone the driver is in |
+| `PMHD_PYTHON` | interpreter the jobs run | `<repo>/.conda/bin/python` if it exists, else the interpreter running the driver |
+| `PMHD_OUTDIR` | pipeline output directory | `<repo>/paper_data_plots/data` |
+| `PMHD_TABLES_DIR` | moment tables | `<repo>/src/pmhd/data/pre_stored_data` |
 | `PMHD_DOPPLER_TERMS` | second-order Doppler terms in `ftot` (`0` = pre-2026-09 regression mode) | `1` |
 | `PMHD_LOGDIR` | job logs | `$PMHD_OUTDIR/logs` |
 | `PMHD_TB_BINDS` | subset of the Tb driver's `(bind, epsind)` pairs, by bind | all 13 pairs |
