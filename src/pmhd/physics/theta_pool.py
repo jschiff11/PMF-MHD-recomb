@@ -3,7 +3,7 @@
 Each angle is an independent ODE solve, so the results are bit-identical to the serial loop. The number of worker
 processes is PMHD_NPROC (default 1 = serial). Uses a forked pool so the per-script closures need not be picklable.
 
-Forking a process that holds BLAS thread locks can deadlock the pool (observed 2026-10-13: workers asleep at 0% CPU
+Forking a process that holds BLAS thread locks can deadlock the pool (observed: workers asleep at 0% CPU
 for hours on a handful of modes). Jobs that set PMHD_NPROC > 1 must also set OPENBLAS_NUM_THREADS=1 and
 MKL_NUM_THREADS=1 (in addition to OMP_NUM_THREADS=1) before Python starts, and should wrap each call in a timeout
 with a serial (PMHD_NPROC=1) fallback.

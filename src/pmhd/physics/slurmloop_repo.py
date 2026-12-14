@@ -2,9 +2,9 @@
 SLURM driver for the helium-recombination repo pipeline.
 
 Runs the transfer-function scripts (TCR_Tfs -> FSR_saha_Tfs ->
-angle_avging_saha) over the requested B0 indices, forcing imports to the
-PMF-MHD-recomb clone (PYTHONPATH) and writing outputs to the lib/PRD working
-area (PMHD_OUTDIR).
+angle_avging_saha) over the requested B0 indices, forcing imports to this
+clone (PYTHONPATH) and writing outputs to PMHD_OUTDIR (default
+paper_data_plots/data).
 
 Each job covers only KCHUNK=10 k-indices for one bind (rather than all 69 k's
 in a single job), so individual jobs finish in minutes instead of an hour+.

@@ -26,7 +26,7 @@ from pmhd.physics.source_assembly import eq63_term_enabled, _switch
 
 
 def a40c_term_enabled():
-    """Eq. (A40c) form of the T_b second-order equation (manuscript sync 2026-10); PMHD_A40C_TERM=0 restores the old form."""
+    """Eq. (A40c) form of the T_b second-order equation; PMHD_A40C_TERM=0 restores the form of earlier versions."""
     return _switch("PMHD_A40C_TERM")
 from pmhd.data.grids import (
     k_grid, z_grid, eps_grid,
@@ -79,7 +79,7 @@ def main(input_bind, input_epsind):
 
     def Tbhom(z):
         return splev(z,Tbhomspl[0])
-    # third audit, finding 4 (PREREG addenda 12, 16): alpha_B(T_b) multiplies only the delta alpha_B response terms; the
+    # alpha_B(T_b) multiplies only the delta alpha_B response terms; the
     # background-balance coefficient of x1s2 and the delta n delta x_e / delta x_e^2 terms keep alpha_B(T_gamma), consistent
     # with the background x_e and f_eq (PMHD_TB_COEFF_TG=1 restores T_gamma everywhere)
     def alphab_c(z):
@@ -87,7 +87,7 @@ def main(input_bind, input_epsind):
 
     def x1squad_Tb(z, vect, xe):
         # Component 1 (Delta2_b = <delta_Tb^(2)>): Eq. (A40c). The adiabatic and convective pieces combine to
-        # -(1/3)<d delta_b/dt delta_Tb> = +(1/3)(1+z)<Theta delta_Tb>; the pre-2026-10 form
+        # -(1/3)<d delta_b/dt delta_Tb> = +(1/3)(1+z)<Theta delta_Tb>; the earlier form
         # (2/3)(1+z)(<Theta delta_b> - <Theta delta_Tb>) lacked the convective part and carried a
         # <Theta delta_b> term that exact Lagrangian continuity removes (PMHD_A40C_TERM=0 reproduces it).
 
@@ -183,7 +183,7 @@ def main(input_bind, input_epsind):
 
      
     ## Load in continuous term
-    # T_b-coupled continuum source (cont_source.py --tb); PMHD_TB_INPUTS=0 reproduces the pre-2026-10-12 use of the non-T_b one
+    # T_b-coupled continuum source (cont_source.py --tb); PMHD_TB_INPUTS=0 reproduces the earlier use of the non-T_b one
     _tbin = _switch('PMHD_TB_INPUTS')
     cont = np.load(source_fncs/f'xe2contsource_{"Tb_" if _tbin else ""}B_{round(1e12*B0arr[input_bind])}pG_e{round(epsarr[input_epsind],3)}.npy')
 

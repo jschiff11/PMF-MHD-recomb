@@ -148,7 +148,7 @@ def main(input_bind, input_kind):
         xebar[:,-i+int((len(thetaarr)-1))] = -xebar[:,i]
         Phixprime[:,-i+int((len(thetaarr)-1))] = Phixprime[:,i] 
         Phiyprime[:,-i+int((len(thetaarr)-1))] = Phiyprime[:,i] 
-        Thetaprime[:,-i+int((len(thetaarr)-1))] = -Thetaprime[:,i]   # same odd parity as Theta (fixed 2026-10-12)
+        Thetaprime[:,-i+int((len(thetaarr)-1))] = -Thetaprime[:,i]   # same odd parity as Theta
 
     ang_avg_dict = {}
     for k in [

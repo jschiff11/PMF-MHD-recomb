@@ -615,8 +615,8 @@ def _interp_onto_target(zgrid, arr, ztarget_subset):
     return splev(ztarget_subset, splrep(zgrid[order], arr[order]))
 
 
-# PMHD_CACHEDIR relocates the cache so a run on a different data set (e.g. PMHD_OUTDIR=data_doppler)
-# does not pick up curves cached from another one; default unchanged.
+# PMHD_CACHEDIR relocates the cache so a run on a different data set (another PMHD_OUTDIR)
+# does not pick up curves cached from another one.
 FIG20_CACHE_DIR = Path(os.environ.get("PMHD_CACHEDIR", str(REPO_ROOT / "analysis"))) / ".fig20_raw_ext_cache"
 
 
@@ -682,7 +682,7 @@ def _y_extension_from_raw(vx_FSR, vy_FSR, vz_FSR, epsind):
 
     z = ZTARGET
     rhob_z = rhob0 * (1 + z) ** 3
-    alpha_x = pars.f_lambda(z) * (1 - cons.yhe) * pars.xesaha_full_He(z)   # same He-inclusive drag as the y/z components and the Alfven TFs (fixed 2026-10-12)
+    alpha_x = pars.f_lambda(z) * (1 - cons.yhe) * pars.xesaha_full_He(z)   # same He-inclusive drag as the y/z components and the Alfven TFs
     alpha_yz = pars.f_lambda(z) * (1 - cons.yhe) * pars.xesaha_full_He(z)
     Gamma_raw = 2 * alpha_x * 0.5 * rhob_z * vxrms + 2 * alpha_yz * 0.5 * rhob_z * (vyrms + vzrms)
     norm = (abs(epsarr[epsind]) / 4) * (Lambda / (2 * np.pi)) ** epsarr[epsind]

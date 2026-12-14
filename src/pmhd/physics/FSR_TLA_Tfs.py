@@ -9,7 +9,7 @@ from scipy.interpolate import splrep, splev
 
 from pmhd import cons, pars
 from pmhd.physics.theta_pool import theta_map
-from pmhd.physics.ode_atol import solve_on_grid, SCALED as ode_atol_SCALED   # PMHD_ATOL_SCALED (addenda 20, 21); off: the production calls
+from pmhd.physics.ode_atol import solve_on_grid, SCALED as ode_atol_SCALED   # PMHD_ATOL_SCALED; off: the production calls
 from pmhd.data.tables import tables_dir
 from pmhd.data.grids import (
     k_grid,
@@ -118,7 +118,7 @@ def main(input_bind, input_kind):
         # NB: this call historically used scipy's default tolerances
         # (rtol=1e-3, atol=1e-6); they are written out explicitly here so the
         # TOL_SCALE convergence test can tighten them too.
-        # with PMHD_ATOL_SCALED: the magnetosonic tolerances, since Phi_x can be ~1e-12 of b_x (addendum 21)
+        # with PMHD_ATOL_SCALED: the magnetosonic tolerances, since Phi_x can be ~1e-12 of b_x
         alf_tol = dict(atol=_atol(1e-9), rtol=_rtol(1e-6)) if ode_atol_SCALED else dict(atol=_atol(1e-6), rtol=_rtol(1e-3))
         alf_row = solve_on_grid( pars.FSRTLAalf, [zstartarr[input_kind], zend], np.array([Phixinit, bxinit]),
             np.logspace(np.log10(zstartarr[input_kind]),np.log10(zend), num = 10**4), args=(

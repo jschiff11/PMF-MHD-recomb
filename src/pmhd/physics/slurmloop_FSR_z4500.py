@@ -1,7 +1,7 @@
 """
 SLURM driver for the He-inclusive z4500 FSR-saha diagnostic
-variant (FSR_saha_Tfs_z4500.py). Tiny scope, matching the notebook's
-Stokes-parameter panel (cells 20-21): bindarr[::3] = [0,30,60] x
+variant (FSR_saha_Tfs_z4500.py). Tiny scope, matching the paper's
+Stokes-parameter figure (Fig. 4, 02_stokes_by_evolution_z4500.png): bindarr[::3] = [0,30,60] x
 kind in range(3,73,10) = [3,13,23,33,43,53,63] (7 k, capped at 68).
 
 One job per bind, looping its 7 k values.

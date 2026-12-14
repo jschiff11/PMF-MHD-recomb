@@ -76,7 +76,7 @@ def main(input_bind, input_kind):
     print(time.ctime())
 
     # z4500 diagnostic variant: integrate from the fixed start z=4500 (instead of
-    # zfsarr[input_kind]) for every theta, matching the notebook's Stokes-parameter panel.
+    # zfsarr[input_kind]) for every theta, matching the Stokes-parameter figure (Fig. 4).
     zstart_z4500 = 4500
 
     resultsalf = np.zeros(( len(thetaarr) ,2,10**4))

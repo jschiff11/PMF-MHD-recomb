@@ -2,27 +2,11 @@
 
 Numerical pipeline for computing the imprint of primordial magnetic fields (PMFs) on the CMB via perturbations to the recombination history by coupling linearized magnetohydrodynamics (LMHD) to non-local perturbed radiative transfer recombination. Given a magnetic field strength B₀ and spectral index ε, the code propagates MHD perturbations through the tight-coupling and free-streaming regimes, computes the resulting second-order ionization perturbation δxe², and produces the visibility function prefactor used in CMB power spectrum calculations.
 
-Companion code to arXiv:2506.16517 (see [Citation](#citation)).
+Companion code to J. Schiff and T. Venumadhav, *Primordial magnetic fields and modified recombination histories*,
+Phys. Rev. D (2026), [doi:10.1103/mq1t-24l4](https://doi.org/10.1103/mq1t-24l4) ([arXiv:2506.16517](https://arxiv.org/abs/2506.16517)); see [Citation](#citation).
 
-## October 2026 update
-
-This version goes with the paper as accepted for publication in Physical Review D. Since the previous release:
-
-- The code was brought into line with the accepted paper's equations. Among the changes: the convective term in the
-  second-order ionization equation, the optical-depth correlations integrated along the photon path in the
-  averaged visibility, the advection and lensing coefficients of the second-order source, first-order
-  Doppler/aberration terms, helium electrons in the free-streaming redshift, and a blackbody boundary at line centre
-  for the homogeneous Lyman-α solution. Physical constants are pinned to CODATA 2018.
-- The Lyman-α moment tables in `src/pmhd/data/pre_stored_data/` are rebuilt (non-reflecting closure at ℓ_max = 14
-  in all three moment hierarchies, first-order Doppler source); `TABLES_PROVENANCE.json` records how they were built.
-- The transfer-function solves use component-scaled absolute tolerances by default (`PMHD_ATOL_SCALED=1`, see
-  `ode_atol.py`); `PMHD_ATOL_SCALED=0` reproduces the earlier behaviour.
-- `paper_data_plots/plots/` holds the final figures, and `paper_data_plots/manuscript_sync/final_results.npz` the
-  numbers behind the figures and the text (Δz_* for every field and tilt, Δx_e histories, the T_b pairs).
-- The verification record is `paper_data_plots/doppler_nrbc/VERIFICATION.md`.
-
-The full grids of intermediate outputs (~150 GB) are not in the repository; `paper_data_plots/README.md` describes how
-to regenerate them.
+The figures of the paper and the numbers behind them are in [`paper_data_plots/`](paper_data_plots/); see
+[Reproducing the paper's figures](#reproducing-the-papers-figures).
 
 ---
 
@@ -35,7 +19,7 @@ The pipeline models how a stochastic PMF with power spectrum P_B ∝ k^(ε-3) pe
 3. **Boltzmann solver** — Perturbed Lyman-alpha photon distribution incorporating radiative transfer.
 4. **Correlation and source functions** — Builds the full two-point statistics of the fluid perturbations.
 5. **Second-order ionization** — Solves the ODE for δxe²(z) driven by the PMF source terms.
-6. **Visibility function** — Integrates the second-order optical depth and constructs visibility prefactor which modifies the homogeneous visiblity function.
+6. **Visibility function** — Integrates the second-order optical depth and constructs the visibility prefactor that modifies the homogeneous visibility function.
 
 ---
 
@@ -136,6 +120,22 @@ For regenerating the full paper dataset and figures across the whole (bind, kind
 
 ---
 
+## Reproducing the paper's figures
+
+`paper_data_plots/plots/` holds the figure files, and [`paper_data_plots/README.md`](paper_data_plots/README.md) maps
+each figure of the paper to its file and plotting script and gives the full regeneration workflow.
+
+- **Numbers behind the figures and the text:** `paper_data_plots/manuscript_sync/final_results.npz` (described in
+  [`paper_data_plots/manuscript_sync/README.md`](paper_data_plots/manuscript_sync/README.md)). For example, the largest
+  shift of the visibility peak, Δz_* = 0.744 at B₀ = 2685 pG and ε = −0.09, is the maximum of its `dzstar` array.
+- **Figure 8** (`18_lyman_alpha_moments.png`) and **Figure 17** (`19_hyrec_saha_3la_psd_lineshape.png`) are computed on
+  the fly by `analysis/plot_moments_and_lineshape.py`, with no pipeline data.
+- **All other figures** read the full grid of pipeline outputs (about 150 GB, not included in the repository). The
+  SLURM drivers in `src/pmhd/physics/` regenerate it stage by stage; then run the plotting scripts in `analysis/`
+  with `PMHD_OUTDIR` pointing at the outputs.
+
+---
+
 ## Repository structure
 
 ```
@@ -169,22 +169,23 @@ PMF-MHD-recomb/
 │       ├── theta_pool.py          # Parallel per-angle integration (PMHD_NPROC)
 │       ├── assemble_fbars_master.py # Assembles the moment tables from per-redshift chunks
 │       ├── slurmloop_*.py         # SLURM drivers for the full grid (see paper_data_plots/README.md)
-│       ├── test_*.py              # Regression and table-builder tests
+│       ├── test_table_builder.py  # Smoke test of the moment-table builder
 │       └── *_Tb.py                # Baryon-heating (T_b) variants of the above stages
 ├── analysis/
 │   ├── plot_transfer_and_damping.py
 │   ├── plot_power_spectra_and_clumping.py
 │   ├── plot_xe2_and_visibility.py
 │   ├── plot_baryon_heating.py
-│   └── plot_moments_and_lineshape.py
+│   ├── plot_moments_and_lineshape.py
+│   └── plot_20keV_*.py            # Supplementary check of neglecting e+e- annihilation (needs a separate run)
 ├── paper_data_plots/
-│   ├── plots/                     # The 20 figure files (the paper uses 14), tracked in git
+│   ├── plots/                     # Figure files: the 14 of the paper and 6 supplementary
 │   ├── manuscript_sync/           # final_results.npz: the numbers behind the figures and the text
-│   ├── doppler_nrbc/              # VERIFICATION.md: verification record of the current pipeline
-│   ├── data/                      # Full-grid pipeline outputs for the paper (gitignored, ~150GB)
-│   └── README.md                  # SLURM-driven regeneration workflow for the paper dataset/figures
+│   ├── theta_converged/           # θ-refined angular averages used for Figure 6
+│   ├── data/                      # Full-grid pipeline outputs (not tracked, ~150 GB)
+│   └── README.md                  # Figure index and the regeneration workflow
 ├── data/
-│   └── outputs/                   # Default stage-output location (gitignored; used when PMHD_OUTDIR is unset)
+│   └── outputs/                   # Default stage-output location (not tracked; used when PMHD_OUTDIR is unset)
 ├── tests/
 ├── environment.yml
 └── pyproject.toml
@@ -209,13 +210,15 @@ and assemble the results with `assemble_fbars_master.py`; see step 0 in `paper_d
 If you use this code, please cite:
 
 ```bibtex
-@article{schiff2025primordialmagneticfieldsmodified,
-      title={Primordial magnetic fields and modified recombination histories}, 
-      author={Jonathan Schiff and Tejaswi Venumadhav},
-      year={2025},
-      eprint={2506.16517},
-      archivePrefix={arXiv},
-      primaryClass={astro-ph.CO},
-      url={https://arxiv.org/abs/2506.16517}, 
+@article{mq1t-24l4,
+  title = {Primordial magnetic fields and modified recombination histories},
+  author = {Schiff, Jonathan and Venumadhav, Tejaswi},
+  journal = {Phys. Rev. D},
+  pages = {},
+  year = {2026},
+  month = {Aug},
+  publisher = {American Physical Society},
+  doi = {10.1103/mq1t-24l4},
+  url = {https://link.aps.org/doi/10.1103/mq1t-24l4}
 }
 ```

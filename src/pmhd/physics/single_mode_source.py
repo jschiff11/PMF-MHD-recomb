@@ -30,9 +30,9 @@ the physical correlator is ``(1/2)(dB/B0)**2`` times them.  Every bar entering t
 the same kind of zero-lag bilinear under the same measure, so that prefactor multiplies all of
 them uniformly; since the assembly is linear in the bars, applying it once at the end is exact.
 
-VERIFIED: feeding ``deltamrms`` through this convention reproduces the independently validated
-clumping transfer function (``sound_wave_simple/tla_tf.py``) to 1.0000 at every z, and the
-simulation's measured ``cor_db_db`` to 0.992-1.003.  The alternative (``bar = 2*|T|**2``) would
+VERIFIED: feeding ``deltamrms`` through this convention reproduces an independent first-order
+clumping transfer-function calculation to 1.0000 at every z, and the density autocorrelation
+measured in a single-mode MHD simulation to 0.992-1.003.  The alternative (``bar = 2*|T|**2``) would
 have been off by exactly 2 against a first-order result the simulation independently confirms.
 
 Everything else (alpha/beta/gamma, cross_corr, fred11/fproc/fadveclens/fred20, the kappa

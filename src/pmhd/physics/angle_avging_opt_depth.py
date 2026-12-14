@@ -36,8 +36,7 @@ from scipy.integrate import cumulative_trapezoid
 
 
 # ---------------------------------------------------------------------------
-# Photon-path optical depth (manuscript Eqs. 65-69; manuscript sync 2026-10, PREREG in
-# paper_data_plots/manuscript_sync/PREREG.md).
+# Photon-path optical depth (manuscript Eqs. 65-69).
 #
 # tau(x, n, eta) = int_eta^eta0 d eta' taudot(x_gamma(eta'), eta'),  x_gamma(eta') = x - c n (eta0 - eta'),
 # so for one Fourier mode k the perturbation delta tau carries the phase exp(i k.n c (eta' - eta)) along the
@@ -50,7 +49,7 @@ from scipy.integrate import cumulative_trapezoid
 #     C(z_n) = (delta taudot/taudot)(z_n) sum_{j<=n} m_j j0(k |chi_n - chi_j|)   (replaces dtau * d_taudot)
 # where the sums run over the path from the observer-side cutoff (z = 600) up to the scattering redshift z_n.
 # j0 -> 1 recovers the fixed-position result S = dtau^2 exactly.
-# PMHD_LOS_KERNEL: "1" (default) kernel on; "0" the pre-2026-10 fixed-position code path (bit-identical);
+# PMHD_LOS_KERNEL: "1" (default) kernel on; "0" the fixed-position code path of earlier versions (bit-identical);
 # "unit" the kernel code path with j0 forced to 1 (diagnostic of the restructuring alone).
 # ---------------------------------------------------------------------------
 LOS_KERNEL = os.environ.get("PMHD_LOS_KERNEL", "1")

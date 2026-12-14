@@ -9,7 +9,7 @@ from scipy.interpolate import splrep, splev
 
 from pmhd import cons, pars
 from pmhd.physics.theta_pool import theta_map
-from pmhd.physics.ode_atol import solve_on_grid   # PMHD_ATOL_SCALED (addendum 20); off: the production call
+from pmhd.physics.ode_atol import solve_on_grid   # PMHD_ATOL_SCALED; off: the production call
 from pmhd.data.grids import (
     k_grid,
     theta_grid,
